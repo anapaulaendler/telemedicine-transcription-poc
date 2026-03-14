@@ -54,8 +54,13 @@ export default function Sala({ consultaId, participante }) {
   useEffect(() => {
     async function iniciar() {
       await iniciarMidia();
-      await signalRRef.current.current.invoke("EntrarNaSala", String(consultaId));
-      iniciarGravacao();
+      iniciarGravacao(); 
+  
+      try {
+        await signalRRef.current.current.invoke("EntrarNaSala", String(consultaId));
+      } catch (e) {
+        console.error("Erro ao entrar na sala:", e);
+      }
     }
     iniciar();
   }, []);
@@ -66,14 +71,26 @@ export default function Sala({ consultaId, participante }) {
     setEncerrada(true);
     setCarregando(true);
 
-    const resultado = await uploadAudio(consultaId, participante, audioBlob);
-    setTranscricao(resultado);
-    setCarregando(false);
+    try {
+      const resultado = await uploadAudio(consultaId, participante, audioBlob);
+      setTranscricao(resultado);
+    } catch (e) {
+      console.error("Falha no upload/transcrição:", e.message);
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
     <div className="sala">
       <h2>Consulta #{consultaId} — {participante}</h2>
+
+      {participante === "medico" && (
+        <div className="codigo-sala">
+            Código da consulta: <strong>{consultaId}</strong>
+            <span> — compartilhe com o paciente</span>
+        </div>
+      )}
 
       <div className="videos">
         <video ref={localVideoRef} autoPlay muted playsInline />

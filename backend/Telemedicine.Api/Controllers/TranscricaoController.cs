@@ -57,7 +57,7 @@ public class TranscricaoController : ControllerBase
 
         var resultado = await _whisper.TranscreverAsync(caminhoArquivo);
         if (resultado is null)
-            return StatusCode(500, "Falha na transcrição.");
+            return StatusCode(500, new { erro = "Falha na transcrição." });
 
         var transcricao = new Transcricao
         {

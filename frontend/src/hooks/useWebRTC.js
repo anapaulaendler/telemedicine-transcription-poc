@@ -78,6 +78,11 @@ export function useWebRTC(localVideoRef, remoteVideoRef) {
 
   function pararGravacao() {
     return new Promise((resolve) => {
+      if (!recorderRef.current) {
+        console.warn("Gravação não iniciada.");
+        resolve(new Blob([], { type: "audio/webm" }));
+        return;
+      }
       recorderRef.current.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         resolve(blob);

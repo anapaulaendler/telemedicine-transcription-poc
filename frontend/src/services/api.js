@@ -15,8 +15,20 @@ export async function uploadAudio(consultaId, participante, audioBlob) {
   form.append("audio", audioBlob, `${participante}.webm`);
 
   const res = await fetch(
-    `${BASE_URL}/transcricao/${consultaId}/upload?participante=${participante}`,
+    `${BASE_URL}/transcricao/${consultaId}/upload?participante=${capitalize(participante)}`,
     { method: "POST", body: form }
   );
-  return res.json();
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    console.error("Erro no upload:", data);
+    throw new Error(data.erro ?? "Erro desconhecido");
+  }
+
+  return data;
+}
+
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
 }
