@@ -1,7 +1,7 @@
 export default function TranscricaoPanel({ dados, participante }) {
   return (
-    <div className="transcricao">
-      <h3>Transcrição — {participante}</h3>
+    <div className="transcricao" style={{ backgroundColor: "black" }}>
+      <h3>Transcrição: {participante}</h3>
       <div className="segmentos">
         {dados.segments.map((seg, i) => (
           <div key={i} className="segmento">

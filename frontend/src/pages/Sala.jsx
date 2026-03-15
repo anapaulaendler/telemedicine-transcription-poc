@@ -91,7 +91,7 @@ export default function Sala({ consultaId, participante }) {
       {participante === "medico" && (
         <div className="codigo-sala">
             Código da consulta: <strong>{consultaId}</strong>
-            <span> — compartilhe com o paciente</span>
+            <span> - compartilhe com o paciente</span>
         </div>
       )}
 

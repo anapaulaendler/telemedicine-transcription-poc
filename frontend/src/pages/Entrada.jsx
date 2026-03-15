@@ -24,7 +24,7 @@ export default function Entrada({ onEntrar }) {
 
       <section>
         <h2>Médico</h2>
-        <p>Cria uma nova consulta e compartilha o código com o paciente.</p>
+        <p>Criar uma nova consulta e compartilhar o código com o paciente:</p>
         <button onClick={entrarComoMedico}>Iniciar consulta</button>
       </section>
 
