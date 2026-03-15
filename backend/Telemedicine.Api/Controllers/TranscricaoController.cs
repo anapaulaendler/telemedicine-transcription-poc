@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using Telemedicine.Api.Data;
 using Telemedicine.Api.Enums;

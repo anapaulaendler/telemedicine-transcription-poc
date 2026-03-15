@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useWebRTC } from "../hooks/useWebRTC";
 import { useSignalR } from "../hooks/useSignalR";
-import { uploadAudio, buscarConsulta } from "../services/api";
+import { uploadAudio } from "../services/api";
 import TranscricaoPanel from "../components/TranscricaoPanel";
 
 export default function Sala({ consultaId, participante }) {
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
-  const signalRRef = useRef(null);
 
   const [encerrada, setEncerrada] = useState(false);
   const [transcricao, setTranscricao] = useState(null);
   const [carregando, setCarregando] = useState(false);
 
+  const signalR = useSignalR(onOffer, onAnswer, onIceCandidate, onParceiroChamou);
+
   const {
-    pronto,
     iniciarMidia,
     criarOffer,
     responderOffer,
@@ -27,18 +27,18 @@ export default function Sala({ consultaId, participante }) {
 
   async function onParceiroChamou() {
     if (participante === "medico") {
-      const sdp = await criarOffer((candidate) =>
-        signalRRef.current.invoke("EnviarIceCandidate", String(consultaId), candidate)
-      );
-      await signalRRef.current.invoke("EnviarOffer", String(consultaId), sdp);
+      const sdp = await criarOffer((candidate) => {
+        if (candidate) signalR.current.invoke("EnviarIceCandidate", String(consultaId), candidate);
+      });
+      await signalR.current.invoke("EnviarOffer", String(consultaId), sdp);
     }
   }
 
   async function onOffer(sdp) {
-    const answer = await responderOffer(sdp, (candidate) =>
-      signalRRef.current.invoke("EnviarIceCandidate", String(consultaId), candidate)
-    );
-    await signalRRef.current.invoke("EnviarAnswer", String(consultaId), answer);
+    const answer = await responderOffer(sdp, (candidate) => {
+      if (candidate) signalR.current.invoke("EnviarIceCandidate", String(consultaId), candidate);
+    });
+    await signalR.current.invoke("EnviarAnswer", String(consultaId), answer);
   }
 
   async function onAnswer(sdp) {
@@ -46,27 +46,30 @@ export default function Sala({ consultaId, participante }) {
   }
 
   async function onIceCandidate(candidate) {
-    await receberIceCandidate(candidate);
+    if (candidate) {
+      await receberIceCandidate(candidate);
+    }
   }
-
-  signalRRef.current = useSignalR(onOffer, onAnswer, onIceCandidate, onParceiroChamou);
 
   useEffect(() => {
     async function iniciar() {
-      await iniciarMidia();
-      iniciarGravacao(); 
-  
       try {
-        await signalRRef.current.current.invoke("EntrarNaSala", String(consultaId));
-      } catch (e) {
-        console.error("Erro ao entrar na sala:", e);
+        await iniciarMidia();
+        iniciarGravacao();
+  
+        await signalR.current.start();
+        await signalR.current.invoke("EntrarNaSala", String(consultaId));
+      } catch (err) {
+        console.error("Erro ao iniciar sala:", err);
       }
     }
+  
     iniciar();
   }, []);
 
   async function encerrarChamada() {
     const audioBlob = await pararGravacao();
+    
     encerrar();
     setEncerrada(true);
     setCarregando(true);
